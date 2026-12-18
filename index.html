@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F6; --surface:#FFFFFF; --ink:#18212F; --muted:#6B7689; --line:#E3E8F0;
+  --accent:#0F766E; --accent-soft:#DDF3F0; --accent-ink:#FFFFFF;
+  --high:#D9455F; --med:#E09A1F; --low:#5B8DEF; --danger:#D9455F;
+  --shadow:0 1px 2px rgba(24,33,47,.04),0 12px 32px -12px rgba(24,33,47,.14);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E131B; --surface:#161D28; --ink:#E8EDF5; --muted:#8C98AB; --line:#243040;
+    --accent:#2DD4BF; --accent-soft:#12302F; --accent-ink:#06201D;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px -12px rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E131B; --surface:#161D28; --ink:#E8EDF5; --muted:#8C98AB; --line:#243040;
+  --accent:#2DD4BF; --accent-soft:#12302F; --accent-ink:#06201D;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px -12px rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}
+body{
+  font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);color:var(--ink);min-height:100vh;
+  padding:clamp(20px,6vw,72px) 16px;line-height:1.5;-webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+.app{max-width:640px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px}
+.date{font-size:.85rem;color:var(--muted);font-weight:500}
+h1{font-size:clamp(1.9rem,5vw,2.4rem);font-weight:800;letter-spacing:-.03em;line-height:1.15;margin-top:2px}
+.theme{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--muted);transition:color .15s,border-color .15s}
+.theme:hover{color:var(--ink);border-color:var(--muted)}
+
+.panel{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);border:1px solid var(--line)}
+
+.progress{padding:20px 22px;margin-bottom:16px}
+.progress-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;font-size:.9rem}
+.progress-top strong{font-weight:700}
+.progress-top span{color:var(--muted)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+
+.add{padding:14px;margin-bottom:16px}
+.add-row{display:flex;gap:10px}
+.add input[type=text]{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;font-size:1rem;transition:border-color .15s,box-shadow .15s}
+.add input[type=text]::placeholder{color:var(--muted)}
+.add input[type=text]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn-primary{background:var(--accent);color:var(--accent-ink);font-weight:700;border-radius:12px;padding:0 20px;transition:transform .1s,filter .15s}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-primary:active{transform:scale(.97)}
+.add-opts{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.opt{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted);font-weight:500}
+.opt select,.opt input{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:7px 10px;font-size:.85rem;color:var(--ink)}
+.opt select:focus,.opt input:focus{outline:none;border-color:var(--accent)}
+
+.tabs{display:flex;gap:4px;padding:4px;background:var(--line);border-radius:12px;margin-bottom:12px}
+.tab{flex:1;padding:8px 10px;border-radius:9px;font-size:.88rem;font-weight:600;color:var(--muted);transition:background .15s,color .15s}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tab small{font-weight:500;opacity:.7;margin-left:4px}
+
+.list{list-style:none;padding:6px}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;position:relative}
+.item+.item::before{content:"";position:absolute;top:0;left:14px;right:14px;height:1px;background:var(--line)}
+.item:hover{background:var(--bg)}
+.item:hover::before,.item:hover+.item::before{opacity:0}
+.check{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;transition:all .15s;background:var(--surface)}
+.check:hover{border-color:var(--accent)}
+.check svg{width:12px;height:12px;stroke:var(--accent-ink);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.5);transition:all .15s}
+.item.done .check{background:var(--accent);border-color:var(--accent)}
+.item.done .check svg{opacity:1;transform:scale(1)}
+.body{flex:1;min-width:0}
+.text{display:block;font-weight:600;font-size:.98rem;word-break:break-word;cursor:text;transition:color .2s}
+.item.done .text{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--muted)}
+.meta{display:flex;align-items:center;gap:10px;margin-top:2px;font-size:.78rem;color:var(--muted);font-weight:500}
+.pri{display:inline-flex;align-items:center;gap:5px}
+.pri::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.pri.high{--c:var(--high)}.pri.medium{--c:var(--med)}.pri.low{--c:var(--low)}
+.due.overdue{color:var(--danger);font-weight:700}
+.item.done .meta{opacity:.6}
+.edit-input{width:100%;border:1px solid var(--accent);background:var(--surface);border-radius:8px;padding:5px 8px;font-weight:600;font-size:.98rem;outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.actions{display:flex;gap:2px;opacity:0;transition:opacity .15s}
+.item:hover .actions,.item:focus-within .actions{opacity:1}
+@media (hover:none){.actions{opacity:1}}
+.icon-btn{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--muted);transition:background .15s,color .15s}
+.icon-btn:hover{background:var(--line);color:var(--ink)}
+.icon-btn.del:hover{color:var(--danger)}
+.icon-btn svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.item.leaving{animation:out .22s ease forwards}
+@keyframes out{to{opacity:0;transform:translateX(12px);height:0;padding-top:0;padding-bottom:0}}
+
+.empty{text-align:center;padding:44px 20px;color:var(--muted)}
+.empty strong{display:block;color:var(--ink);font-size:1.05rem;margin-bottom:4px}
+
+.foot{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 0;margin-top:12px;font-size:.85rem;color:var(--muted)}
+.clear{font-weight:600;color:var(--muted);padding:6px 10px;border-radius:8px}
+.clear:hover{color:var(--danger);background:var(--surface)}
+.clear[hidden]{display:none}
+
+@media (max-width:480px){
+  .add-row{flex-direction:column}
+  .btn-primary{padding:12px}
+  .opt{flex:1}.opt select,.opt input{flex:1;min-width:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <div>
+      <div class="date" id="date"></div>
+      <h1 id="greeting">Your tasks</h1>
+    </div>
+    <button class="theme" id="theme" aria-label="Toggle dark mode">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </header>
+
+  <section class="panel progress" aria-label="Progress">
+    <div class="progress-top"><strong id="progLabel">No tasks yet</strong><span id="progPct">0%</span></div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><i></i></div>
+  </section>
+
+  <form class="panel add" id="form" autocomplete="off">
+    <div class="add-row">
+      <input type="text" id="input" placeholder="What needs to get done?" maxlength="200" aria-label="New task">
+      <button class="btn-primary" type="submit">Add task</button>
+    </div>
+    <div class="add-opts">
+      <label class="opt">Priority
+        <select id="priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>
+      </label>
+      <label class="opt">Due
+        <input type="date" id="due">
+      </label>
+    </div>
+  </form>
+
+  <div class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" data-filter="all" aria-selected="true">All<small id="cAll">0</small></button>
+    <button class="tab" role="tab" data-filter="active" aria-selected="false">Active<small id="cActive">0</small></button>
+    <button class="tab" role="tab" data-filter="done" aria-selected="false">Completed<small id="cDone">0</small></button>
+  </div>
+
+  <section class="panel" aria-live="polite">
+    <ul class="list" id="list"></ul>
+    <div class="empty" id="empty" hidden></div>
+  </section>
+
+  <div class="foot">
+    <span id="left"></span>
+    <button class="clear" id="clear" hidden>Clear completed</button>
+  </div>
+</main>
+
+<script>
+(() => {
+  const KEY = 'tasks.v1', THEME = 'tasks.theme';
+  const $ = id => document.getElementById(id);
+  const priOrder = { high: 0, medium: 1, low: 2 };
+  let tasks = [], filter = 'all', editingId = null;
+
+  const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(tasks)); } catch {} };
+  tasks = Array.isArray(load(KEY)) ? load(KEY) : [];
+
+  // Theme
+  const storedTheme = (() => { try { return localStorage.getItem(THEME); } catch { return null; } })();
+  if (storedTheme) document.documentElement.dataset.theme = storedTheme;
+  $('theme').onclick = () => {
+    const isDark = document.documentElement.dataset.theme
+      ? document.documentElement.dataset.theme === 'dark'
+      : matchMedia('(prefers-color-scheme:dark)').matches;
+    const next = isDark ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem(THEME, next); } catch {}
+  };
+
+  // Header
+  const now = new Date(), h = now.getHours();
+  $('date').textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  $('greeting').textContent = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+
+  const todayStr = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+  const fmtDue = s => {
+    const t = todayStr();
+    if (s === t) return 'Due today';
+    const d = new Date(s + 'T00:00:00'), tm = new Date(t + 'T00:00:00');
+    const diff = Math.round((d - tm) / 864e5);
+    if (diff === 1) return 'Due tomorrow';
+    if (diff === -1) return 'Due yesterday';
+    return 'Due ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  };
+
+  // Actions
+  $('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const text = $('input').value.trim();
+    if (!text) { $('input').focus(); return; }
+    tasks.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, done: false, priority: $('priority').value, due: $('due').value || '' });
+    $('input').value = ''; $('due').value = '';
+    save(); render(); $('input').focus();
+  });
+
+  $('tabs').addEventListener('click', e => {
+    const t = e.target.closest('.tab'); if (!t) return;
+    filter = t.dataset.filter; render();
+  });
+
+  $('clear').onclick = () => { tasks = tasks.filter(t => !t.done); save(); render(); };
+
+  const toggle = id => { const t = tasks.find(x => x.id === id); if (t) { t.done = !t.done; save(); render(); } };
+  const remove = (id, el) => {
+    const go = () => { tasks = tasks.filter(t => t.id !== id); save(); render(); };
+    if (el && !matchMedia('(prefers-reduced-motion:reduce)').matches) { el.classList.add('leaving'); setTimeout(go, 200); } else go();
+  };
+  const commitEdit = (id, val) => {
+    const t = tasks.find(x => x.id === id), v = val.trim();
+    if (t && v) t.text = v;
+    editingId = null; save(); render();
+  };
+
+  // Render
+  const svg = (d, cls) => `<svg viewBox="0 0 24 24" class="${cls || ''}">${d}</svg>`;
+  function render() {
+    const total = tasks.length, done = tasks.filter(t => t.done).length, active = total - done;
+    $('cAll').textContent = total; $('cActive').textContent = active; $('cDone').textContent = done;
+    document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.filter === filter));
+
+    const pct = total ? Math.round(done / total * 100) : 0;
+    $('progLabel').textContent = !total ? 'No tasks yet' : active === 0 ? 'All tasks complete' : `${done} of ${total} complete`;
+    $('progPct').textContent = pct + '%';
+    $('bar').firstElementChild.style.width = pct + '%';
+    $('bar').setAttribute('aria-valuenow', pct);
+    $('left').textContent = active === 1 ? '1 task left' : `${active} tasks left`;
+    $('clear').hidden = done === 0;
+
+    const visible = tasks.filter(t => filter === 'all' || (filter === 'active' ? !t.done : t.done))
+      .sort((a, b) => a.done - b.done || priOrder[a.priority] - priOrder[b.priority]);
+
+    const list = $('list'); list.innerHTML = '';
+    const empty = $('empty');
+    empty.hidden = visible.length > 0;
+    if (!visible.length) {
+      const msgs = {
+        all: ['Nothing on your list', 'Add your first task above to get started.'],
+        active: ['No active tasks', 'Everything is done. Add something new or enjoy the break.'],
+        done: ['No completed tasks', 'Finished tasks will show up here.']
+      }[filter];
+      empty.innerHTML = '';
+      const s = document.createElement('strong'); s.textContent = msgs[0];
+      empty.append(s, msgs[1]);
+    }
+
+    const today = todayStr();
+    visible.forEach(t => {
+      const li = document.createElement('li');
+      li.className = 'item' + (t.done ? ' done' : '');
+
+      const chk = document.createElement('button');
+      chk.className = 'check'; chk.setAttribute('role', 'checkbox'); chk.setAttribute('aria-checked', t.done);
+      chk.setAttribute('aria-label', (t.done ? 'Mark incomplete: ' : 'Mark complete: ') + t.text);
+      chk.innerHTML = svg('<path d="M5 12.5l4.5 4.5L19 7"/>');
+      chk.onclick = () => toggle(t.id);
+
+      const body = document.createElement('div'); body.className = 'body';
+      if (editingId === t.id) {
+        const inp = document.createElement('input');
+        inp.className = 'edit-input'; inp.value = t.text; inp.maxLength = 200; inp.setAttribute('aria-label', 'Edit task');
+        inp.onkeydown = e => { if (e.key === 'Enter') commitEdit(t.id, inp.value); if (e.key === 'Escape') { editingId = null; render(); } };
+        inp.onblur = () => { if (editingId === t.id) commitEdit(t.id, inp.value); };
+        body.append(inp);
+        setTimeout(() => { inp.focus(); inp.select(); }, 0);
+      } else {
+        const tx = document.createElement('span'); tx.className = 'text'; tx.textContent = t.text;
+        tx.ondblclick = () => { editingId = t.id; render(); };
+        const meta = document.createElement('div'); meta.className = 'meta';
+        const p = document.createElement('span'); p.className = 'pri ' + t.priority; p.textContent = t.priority[0].toUpperCase() + t.priority.slice(1);
+        meta.append(p);
+        if (t.due) {
+          const d = document.createElement('span');
+          d.className = 'due' + (!t.done && t.due < today ? ' overdue' : '');
+          d.textContent = fmtDue(t.due); meta.append(d);
+        }
+        body.append(tx, meta);
+      }
+
+      const acts = document.createElement('div'); acts.className = 'actions';
+      const ed = document.createElement('button'); ed.className = 'icon-btn'; ed.setAttribute('aria-label', 'Edit task');
+      ed.innerHTML = svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>');
+      ed.onclick = () => { editingId = t.id; render(); };
+      const del = document.createElement('button'); del.className = 'icon-btn del'; del.setAttribute('aria-label', 'Delete task');
+      del.innerHTML = svg('<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>');
+      del.onclick = () => remove(t.id, li);
+      acts.append(ed, del);
+
+      li.append(chk, body, acts);
+      list.append(li);
+    });
+  }
+  render();
+})();
+</script>
+</body>
+</html>
